@@ -7,174 +7,383 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#EEF4FF">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
-  --blue:#1B4FD8;--blue-dark:#0F2E8A;--blue-light:#EBF1FD;--blue-mid:#D1E0FA;
-  --red:#C8202A;--red-light:#FCEDEF;--red-dark:#8C141C;
-  --bg:#F2F5FA;--surface:#fff;--border:#DDE3EF;--border-strong:#B8C4DC;
-  --text:#1A2340;--text-2:#4A5675;--text-3:#8492AA;
-  --green:#166534;--green-bg:#DCFCE7;--amber:#92400E;--amber-bg:#FEF3C7;
+  --blue:#1B4FD8;--blue-dark:#0F2E8A;--blue-light:#E6EEFF;--blue-mid:#D1E0FA;--blue-soft:#5B8CFF;
+  --red:#C8202A;--red-light:#FDE7E9;--red-dark:#8C141C;
+  --bg:#EEF4FF;--surface:#fff;--border:#DCE6FA;--border-strong:#B8C8E8;
+  --text:#14233F;--text-2:#51617F;--text-3:#8A97B0;
+  --green:#166534;--green-bg:#E6F6EC;--amber:#92400E;--amber-bg:#FEF3C7;
   --purple:#6D28D9;--purple-bg:#EDE9FE;
-  --sidebar-w:212px;--font:'Manrope',sans-serif;
+  --glass:rgba(255,255,255,.78);--glass-border:rgba(255,255,255,.95);
+  --shadow:0 4px 20px rgba(27,79,216,.10);
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
-html,body{height:100%;overflow:hidden;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;font-size:13px;line-height:1.5;}
-.sidebar{width:var(--sidebar-w);background:var(--blue-dark);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow-y:auto;}
-.sidebar-brand{display:flex;align-items:center;gap:10px;padding:16px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
-.brand-mark{min-width:36px;height:36px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff;letter-spacing:-.5px;}
-.brand-name{font-weight:800;font-size:13.5px;color:#fff;line-height:1.15;}
-.brand-sub{font-size:9.5px;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;}
-.sidebar-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:1px;}
-.nav-section{font-size:9px;font-weight:700;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:1px;padding:8px 8px 4px;margin-top:4px;}
-.nav-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;color:rgba(255,255,255,0.56);font-size:12px;font-weight:600;cursor:pointer;transition:background .13s,color .13s;border:none;background:none;width:100%;text-align:left;}
-.nav-item i{font-size:14px;flex-shrink:0;}
-.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.9);}
-.nav-item.active{background:rgba(255,255,255,0.13);color:#fff;}
-.nav-notif{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;font-size:9px;font-weight:700;padding:1px 5px;min-width:16px;text-align:center;}
-.sidebar-footer{padding:8px;border-top:1px solid rgba(255,255,255,0.07);}
-.coach-link{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;color:rgba(255,255,255,0.48);font-size:12px;font-weight:600;background:rgba(200,32,42,0.14);cursor:pointer;transition:background .13s,color .13s;border:none;width:100%;text-align:left;}
-.coach-link i{font-size:14px;}
-.coach-link:hover,.coach-link.active,.coach-link.logged-in{background:rgba(200,32,42,0.3);color:#fff;}
-.coach-badge{margin-left:auto;background:rgba(255,255,255,0.16);border-radius:4px;font-size:9px;padding:1px 5px;font-weight:700;}
-.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh;}
-.announce-strip{background:var(--blue);color:#fff;padding:7px 20px;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0;}
-.announce-strip:hover{background:var(--blue-dark);}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--font);color:var(--text);font-size:13.5px;line-height:1.5;min-height:100vh;font-variant-numeric:tabular-nums;background:#EEF4FF;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(620px 420px at 92% -6%,rgba(91,140,255,.55),transparent 70%),
+    radial-gradient(520px 420px at -6% 104%,rgba(79,134,255,.40),transparent 70%),
+    radial-gradient(320px 280px at 88% 100%,rgba(255,138,146,.26),transparent 70%),
+    radial-gradient(300px 260px at 45% 55%,rgba(185,227,255,.55),transparent 70%),
+    linear-gradient(165deg,#fff 0%,#EEF4FF 45%,#CFE0FF 100%);}
+
+/* ── LAYOUT ── */
+.app{max-width:1180px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;}
+.glass,.card,.stat-card{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--glass-border);box-shadow:var(--shadow),inset 0 1px 0 #fff;}
+
+.navbar{position:sticky;top:10px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:99px;}
+.brand{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.brand-mark{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#fff;box-shadow:0 2px 8px rgba(200,32,42,.35);}
+.brand-name{font-weight:700;font-size:14px;color:var(--blue-dark);white-space:nowrap;letter-spacing:-.2px;}
+.nav{display:flex;gap:2px;margin:0 auto;padding:3px;border-radius:99px;background:rgba(27,79,216,.08);min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-item{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;color:var(--text-2);font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:none;white-space:nowrap;flex-shrink:0;font-family:var(--font);transition:background .15s,color .15s;}
+.nav-item i{font-size:15px;}
+.nav-item:hover{color:var(--blue-dark);}
+.more-wrap,.more-menu{display:contents;}
+.nav-more{display:none;}
+.nav-item.active{background:#fff;color:var(--blue);box-shadow:0 1px 5px rgba(27,79,216,.18);}
+.nav-notif{background:var(--red);color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:0 6px;min-width:17px;text-align:center;line-height:17px;}
+.coach-link{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:var(--blue-dark);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;flex-shrink:0;font-family:var(--font);transition:background .15s;}
+.coach-link i{font-size:15px;}
+.coach-link:hover,.coach-link.active{background:var(--blue);}
+.coach-link.logged-in{background:var(--red);}
+.coach-badge{background:rgba(255,255,255,.22);border-radius:99px;font-size:9.5px;padding:1px 7px;font-weight:700;}
+
+.announce-strip{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:#fff;border:1px solid rgba(27,79,216,.14);border-left:3px solid var(--red);color:var(--blue-dark);font-size:12.5px;font-weight:500;cursor:pointer;box-shadow:var(--shadow);}
+.announce-strip i{color:var(--red);font-size:16px;flex-shrink:0;}
+.announce-strip:hover{background:#F7FAFF;}
 .announce-strip-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .announce-strip.hidden{display:none;}
-.topbar{height:54px;background:#fff;border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.page-title{font-weight:800;font-size:15px;letter-spacing:-.3px;}
-.page-sub{font-size:11px;color:var(--text-3);margin-top:1px;font-weight:500;}
-.topbar-right{display:flex;align-items:center;gap:8px;}
-.date-badge{font-size:11px;color:var(--text-2);background:var(--bg);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-weight:600;}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;}
-.sync-dot.off{background:#ccc;}
-.content{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px;}
+
+.titlebar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 4px;}
+.page-title{font-weight:700;font-size:24px;letter-spacing:-.7px;color:var(--blue-dark);line-height:1.15;}
+.page-sub{font-size:12.5px;color:var(--text-2);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.date-badge{font-size:11.5px;color:var(--text-2);background:#fff;border:1px solid var(--border);padding:5px 12px;border-radius:99px;font-weight:600;white-space:nowrap;}
+.content{display:flex;flex-direction:column;gap:14px;}
 .page{display:none;flex-direction:column;gap:14px;}
-.page.active{display:flex;}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-.stat-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:14px 16px;}
-.stat-label{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;font-weight:700;}
-.stat-num{font-weight:800;font-size:26px;color:var(--blue);line-height:1;margin-bottom:5px;letter-spacing:-1px;}
+.page.active{display:flex;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── HERO ── */
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0;padding:0;}
+.hero-main{padding:22px 24px 16px;min-width:0;}
+.eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--red);font-weight:700;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--red);}
+.hero-title{font-size:30px;font-weight:700;letter-spacing:-1.2px;line-height:1.1;color:var(--blue-dark);margin:8px 0 6px;}
+.hero-sub{font-size:13px;color:var(--text-2);max-width:340px;}
+.lanes{display:block;width:100%;height:auto;margin-top:14px;}
+.hero-next{padding:22px 22px;background:linear-gradient(160deg,var(--blue),var(--blue-dark));color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:14px;}
+.hn-label{font-size:11px;letter-spacing:.9px;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:7px;font-weight:600;}
+.hn-label::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF5A63;box-shadow:0 0 0 3px rgba(255,90,99,.3);}
+.hn-days{font-size:56px;font-weight:700;letter-spacing:-3px;line-height:1;margin:8px 0 2px;}
+.hn-text{font-size:13px;opacity:.92;}
+.hn-btn{align-self:flex-start;padding:8px 15px;border-radius:99px;background:#fff;color:var(--blue-dark);font-size:12.5px;font-weight:700;border:none;cursor:pointer;font-family:var(--font);}
+.hn-btn:hover{background:#E6EEFF;}
+
+/* ── CARDS & STATS ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.stat-card{border-radius:18px;padding:16px 18px;}
+.stat-label{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;font-weight:700;}
+.stat-num{font-weight:700;font-size:30px;color:var(--blue-dark);line-height:1;margin-bottom:6px;letter-spacing:-1.2px;}
 .stat-num.red{color:var(--red);}
-.stat-change{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:3px;font-weight:500;}
-.stat-change.up{color:var(--green);}
-.card{background:#fff;border:1px solid var(--border);border-radius:9px;overflow:hidden;}
-.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
-.card-title{font-size:12.5px;font-weight:700;}
-.card-link{font-size:11px;color:var(--blue);display:flex;align-items:center;gap:3px;cursor:pointer;background:none;border:none;font-family:var(--font);font-weight:600;}
-.card-body{padding:16px;}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.stat-change{font-size:11.5px;color:var(--text-3);display:flex;align-items:center;gap:3px;font-weight:500;}
+.stat-change.up{color:var(--blue);}
+.card{border-radius:18px;overflow:hidden;}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;border-bottom:1px solid #E6EDFB;}
+.card-title{font-size:14px;font-weight:700;color:var(--blue-dark);letter-spacing:-.2px;}
+.card-link{font-size:12px;color:var(--blue);display:flex;align-items:center;gap:3px;cursor:pointer;background:none;border:none;font-family:var(--font);font-weight:600;}
+.card-body{padding:18px;}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
 .event-list{display:flex;flex-direction:column;}
-.event-row{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);}
+.event-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #E6EDFB;}
 .event-row:last-child{border-bottom:none;}
-.event-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.event-dot.meet{background:var(--blue);}.event-dot.practice{background:var(--green);}.event-dot.trial{background:#92400E;}
-.event-info{flex:1;}.event-name{font-size:12.5px;font-weight:600;}.event-meta{font-size:11px;color:var(--text-3);margin-top:1px;}
-.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+.event-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.event-dot.meet{background:var(--blue);}.event-dot.practice{background:var(--blue-soft);}.event-dot.trial{background:var(--red);}
+.event-info{flex:1;min-width:0;}.event-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.event-meta{font-size:11.5px;color:var(--text-3);margin-top:1px;}
+.badge{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;letter-spacing:.2px;}
 .badge-blue{background:var(--blue-light);color:var(--blue-dark);}
 .badge-green{background:var(--green-bg);color:var(--green);}
 .badge-amber{background:var(--amber-bg);color:var(--amber);}
 .badge-red{background:var(--red-light);color:var(--red-dark);}
-.badge-grey{background:#F0F2F5;color:#555;}
+.badge-grey{background:#EEF1F6;color:#555;}
 .badge-purple{background:var(--purple-bg);color:var(--purple);}
-.gender-tabs{display:flex;border-bottom:1px solid var(--border);}
-.gender-tab{padding:9px 16px;font-size:12px;font-weight:700;color:var(--text-3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;transition:color .13s,border-color .13s;}
-.gender-tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+.gender-tabs{display:inline-flex;gap:2px;margin:14px 16px 4px;padding:3px;border-radius:99px;background:rgba(27,79,216,.08);}
+.gender-tab{padding:6px 16px;font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;border:none;background:none;border-radius:99px;display:flex;align-items:center;gap:6px;font-family:var(--font);transition:background .15s,color .15s;}
+.gender-tab.active{background:var(--blue);color:#fff;}
 .dash-table{width:100%;border-collapse:collapse;}
-.dash-table th{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;padding:9px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg);}
-.dash-table td{padding:10px 16px;font-size:12.5px;border-bottom:1px solid var(--border);}
+.dash-table th{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;padding:10px 18px;text-align:left;border-bottom:1px solid #E6EDFB;white-space:nowrap;}
+.dash-table td{padding:11px 18px;font-size:13px;border-bottom:1px solid #EEF3FC;}
 .dash-table tr:last-child td{border-bottom:none;}
-.dash-table tbody tr:hover td{background:#FAFBFF;}
-.time-val{font-family:'DM Mono',monospace;font-weight:500;color:var(--blue);font-size:12px;}
-.pb{background:var(--red);color:#fff;font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:3px;}
-.form-section{padding:14px 16px;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.dash-table tbody tr:hover td{background:rgba(27,79,216,.04);}
+.time-val{font-weight:700;color:var(--blue);font-size:13px;white-space:nowrap;}
+.pb{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;}
+
+/* ── FORMS & BUTTONS ── */
+.form-section{padding:16px 18px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
 .form-grid.full{grid-template-columns:1fr;}
-.form-field label{display:block;font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
-.form-field input,.form-field select,.form-field textarea{width:100%;padding:7px 10px;border:1px solid var(--border-strong);border-radius:6px;font-family:var(--font);font-size:12.5px;color:var(--text);background:var(--bg);outline:none;}
-.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--blue);background:#fff;}
-.form-field textarea{resize:vertical;min-height:60px;}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:none;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:background .13s;}
+.form-field label{display:block;font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:9px 12px;border:1px solid #D5E1F7;border-radius:12px;font-family:var(--font);font-size:13.5px;color:var(--text);background:rgba(255,255,255,.9);outline:none;transition:border-color .15s,box-shadow .15s;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,79,216,.15);background:#fff;}
+.form-field textarea{resize:vertical;min-height:70px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:99px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s;}
+.btn:active{transform:scale(.98);}
 .btn-primary{background:var(--blue);color:#fff;}.btn-primary:hover{background:var(--blue-dark);}
 .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:var(--red-dark);}
-.btn-ghost{background:#fff;color:var(--text-2);border:1px solid var(--border-strong);}.btn-ghost:hover{background:var(--bg);}
-.btn i{font-size:13px;}.btn-sm{padding:5px 10px;font-size:11px;}
-.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
-.swimmer-cell{display:flex;align-items:center;gap:8px;}
-.prog{background:var(--border);border-radius:4px;height:5px;overflow:hidden;}
-.prog-fill{height:100%;border-radius:4px;}
-.cal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
+.btn-ghost{background:#fff;color:var(--text-2);border:1px solid var(--border-strong);}.btn-ghost:hover{background:var(--blue-light);}
+.btn i{font-size:14px;}.btn-sm{padding:6px 12px;font-size:12px;}
+.filter-select{font-size:12px;padding:6px 12px;border:1px solid #D5E1F7;border-radius:99px;background:#fff;color:var(--text-2);outline:none;cursor:pointer;font-family:var(--font);font-weight:600;}
+
+.avatar{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex-shrink:0;}
+.swimmer-cell{display:flex;align-items:center;gap:10px;}
+.prog{background:#E3ECFF;border-radius:99px;height:6px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;border-bottom:1px solid #E6EDFB;}
 .cal-nav{display:flex;align-items:center;gap:10px;}
-.cal-month-lbl{font-weight:800;font-size:14px;}
-.cal-grid-7{display:grid;grid-template-columns:repeat(7,1fr);}
-.cal-day-lbl{text-align:center;font-size:9.5px;font-weight:700;color:var(--text-3);padding:7px 0;border-bottom:1px solid var(--border);text-transform:uppercase;}
-.cal-cell{min-height:72px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px 3px;}
+.cal-month-lbl{font-weight:700;font-size:15px;color:var(--blue-dark);}
+.cal-grid-7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.cal-day-lbl{text-align:center;font-size:10.5px;font-weight:700;color:var(--text-3);padding:9px 0;border-bottom:1px solid #E6EDFB;text-transform:uppercase;}
+.cal-cell{min-height:84px;border-right:1px solid #EEF3FC;border-bottom:1px solid #EEF3FC;padding:5px 4px;min-width:0;}
 .cal-cell:nth-child(7n){border-right:none;}
+.cal-cell.other{background:rgba(27,79,216,.025);}
 .cal-cell.other .cal-date-num{color:var(--text-3);}
 .cal-cell.today .cal-date-num{background:var(--blue);color:#fff;border-radius:50%;}
-.cal-date-num{font-size:11px;font-weight:700;color:var(--text-2);width:20px;height:20px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;}
-.cal-chip{font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:block;}
+.cal-date-num{font-size:11.5px;font-weight:700;color:var(--text-2);width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;}
+.cal-chip{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:block;}
 .cal-chip:hover{opacity:.75;}
-.cal-chip.practice{background:#DCFCE7;color:#166534;}
-.cal-chip.meet{background:var(--blue-light);color:var(--blue-dark);}
+.cal-chip.practice{background:#DCE8FF;color:#0F2E8A;}
+.cal-chip.meet{background:var(--blue);color:#fff;}
 .cal-chip.trial{background:var(--amber-bg);color:var(--amber);}
 .cal-chip.lapathon{background:var(--red-light);color:var(--red-dark);}
 .cal-chip.social{background:var(--purple-bg);color:var(--purple);}
-.cal-chip.other{background:#F0F2F5;color:#555;}
-.modal-overlay{position:fixed;inset:0;background:rgba(15,22,46,.5);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.cal-chip.other{background:#EEF1F6;color:#555;}
+
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,46,138,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
 .modal-overlay.open{opacity:1;pointer-events:all;}
-.modal{background:#fff;border-radius:12px;padding:24px;width:380px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.18);transform:translateY(10px);transition:transform .2s;}
+.modal{background:rgba(255,255,255,.96);border:1px solid #fff;border-radius:22px;padding:24px;width:400px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(15,46,138,.25);transform:translateY(10px);transition:transform .2s;}
 .modal-overlay.open .modal{transform:translateY(0);}
-.modal-title{font-weight:800;font-size:15px;margin-bottom:2px;}
-.modal-sub{font-size:12px;color:var(--text-3);margin-bottom:16px;}
-.modal-err{font-size:11.5px;color:var(--red);font-weight:600;margin-bottom:10px;display:none;}
+.modal-title{font-weight:700;font-size:16px;margin-bottom:2px;color:var(--blue-dark);}
+.modal-sub{font-size:12.5px;color:var(--text-3);margin-bottom:16px;}
+.modal-err{font-size:12px;color:var(--red);font-weight:600;margin-bottom:10px;display:none;}
 .modal-footer{display:flex;gap:8px;margin-top:16px;}
-.chart-wrap{position:relative;height:200px;}
-.upload-zone{border:2px dashed var(--border-strong);border-radius:9px;padding:22px;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s;}
+.chart-wrap{position:relative;height:210px;}
+
+/* ── UPLOAD / VIDEO / DRYLAND ── */
+.upload-zone{border:2px dashed #B8C8E8;border-radius:16px;padding:24px;text-align:center;cursor:pointer;background:rgba(255,255,255,.6);transition:border-color .15s,background .15s;}
 .upload-zone:hover{border-color:var(--blue);background:var(--blue-light);}
-.upload-zone i{font-size:24px;color:var(--text-3);display:block;margin-bottom:6px;}
-.upload-zone-title{font-weight:700;font-size:13px;color:var(--text-2);margin-bottom:2px;}
-.upload-zone-sub{font-size:11.5px;color:var(--text-3);}
-.upload-status{font-size:12px;font-weight:600;color:var(--blue);margin-top:6px;}
-.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
-.video-card{background:#fff;border:1px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;transition:box-shadow .15s,transform .15s;}
-.video-card:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);transform:translateY(-2px);}
-.video-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block;}
+.upload-zone i{font-size:26px;color:var(--blue);display:block;margin-bottom:6px;}
+.upload-zone-title{font-weight:700;font-size:13.5px;color:var(--blue-dark);margin-bottom:2px;}
+.upload-zone-sub{font-size:12px;color:var(--text-3);}
+.upload-status{font-size:12.5px;font-weight:600;color:var(--blue);margin-top:6px;}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.video-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:box-shadow .15s,transform .15s;}
+.video-card:hover{box-shadow:0 10px 28px rgba(27,79,216,.2);transform:translateY(-2px);}
+.video-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#0F2E8A;display:block;}
 .video-thumb-wrap{position:relative;}
-.video-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);}
-.video-play-btn i{font-size:36px;color:#fff;}
-.video-info{padding:10px 12px;}
-.video-title{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.4;}
-.video-channel{font-size:11px;color:var(--text-3);}
-.video-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.video-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,46,138,.25);}
+.video-play-btn i{font-size:38px;color:#fff;}
+.video-info{padding:12px 14px;}
+.video-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.4;}
+.video-channel{font-size:11.5px;color:var(--text-3);}
+.video-modal-overlay{position:fixed;inset:0;background:rgba(6,16,50,.88);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
 .video-modal-overlay.open{opacity:1;pointer-events:all;}
-.video-modal-inner{width:min(840px,95vw);background:#000;border-radius:10px;overflow:hidden;position:relative;}
+.video-modal-inner{width:min(840px,95vw);background:#000;border-radius:16px;overflow:hidden;position:relative;}
 .video-modal-inner iframe{width:100%;aspect-ratio:16/9;display:block;border:none;}
-.video-close{position:absolute;top:-36px;right:0;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
-.dryland-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
-.drill-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:14px 16px;}
-.drill-card-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px;}
-.drill-card-title{font-size:12.5px;font-weight:700;margin-bottom:3px;}
-.drill-card-sets{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:5px;}
-.drill-card-desc{font-size:11.5px;color:var(--text-2);line-height:1.55;}
-.drill-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-top:7px;}
-.filter-select{font-size:11.5px;padding:5px 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text-2);outline:none;cursor:pointer;font-family:var(--font);font-weight:600;}
-.empty-state{padding:32px;text-align:center;color:var(--text-3);}
+.video-close{position:absolute;top:-38px;right:0;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
+.dryland-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.drill-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);}
+.drill-card-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;}
+.drill-card-title{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+.drill-card-sets{font-size:11.5px;color:var(--blue);font-weight:700;margin-bottom:5px;}
+.drill-card-desc{font-size:12px;color:var(--text-2);line-height:1.55;}
+.drill-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:8px;}
+.empty-state{padding:34px;text-align:center;color:var(--text-3);}
 .empty-state i{font-size:28px;display:block;margin-bottom:8px;}
-.empty-state p{font-size:12.5px;}
-.notice-bar{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--blue-light);border-left:3px solid var(--blue);}
-.notice-icon{font-size:16px;color:var(--blue);flex-shrink:0;margin-top:1px;}
-.notice-text{font-size:12.5px;color:var(--blue-dark);line-height:1.6;font-weight:500;}
-.notice-from{font-size:11px;color:var(--text-3);margin-top:4px;}
-.toast{position:fixed;bottom:16px;right:16px;background:#1a2340;color:#fff;padding:9px 14px;border-radius:7px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;transform:translateY(60px);opacity:0;transition:transform .25s,opacity .25s;z-index:999;}
-.toast.show{transform:translateY(0);opacity:1;}
-.toast i{font-size:14px;}
-.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
-.loading-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
+.empty-state p{font-size:13px;}
+.notice-bar{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;border-left:3px solid var(--red);}
+.notice-icon{font-size:18px;color:var(--red);flex-shrink:0;margin-top:1px;}
+.notice-text{font-size:13px;color:var(--blue-dark);line-height:1.6;font-weight:500;}
+.notice-from{font-size:11.5px;color:var(--text-3);margin-top:4px;}
+.coach-hero{background:linear-gradient(160deg,var(--blue),var(--blue-dark));padding:20px 22px;border-radius:18px;box-shadow:0 10px 24px rgba(27,79,216,.28);}
+
+.toast{pointer-events:none;position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;background:rgba(15,46,138,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;padding:10px 18px;border-radius:99px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;transform:translate(-50%,70px);opacity:0;transition:transform .25s,opacity .25s;z-index:999;max-width:92vw;}
+.toast.show{transform:translate(-50%,0);opacity:1;}
+.toast i{font-size:15px;}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.loading-spinner{width:38px;height:38px;border:3px solid #DCE6FA;border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:13px;font-weight:600;color:var(--text-2);}
+
+/* ── MEETS ── */
+.meets-list{display:flex;flex-direction:column;gap:14px;}
+.meet-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;}
+.meet-search{position:relative;flex:1;min-width:180px;}
+.meet-search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:15px;pointer-events:none;}
+.meet-search input{width:100%;padding:9px 12px 9px 36px;border:1px solid #D5E1F7;border-radius:99px;font-family:var(--font);font-size:13.5px;color:var(--text);background:rgba(255,255,255,.9);outline:none;transition:border-color .15s,box-shadow .15s;}
+.meet-search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,79,216,.15);background:#fff;}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:rgba(27,79,216,.08);}
+.seg-btn{padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;border:none;background:none;border-radius:99px;display:flex;align-items:center;gap:6px;font-family:var(--font);transition:background .15s,color .15s;}
+.seg-btn.active{background:var(--blue);color:#fff;}
+.meet-group-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);padding:4px 4px 0;}
+.meet-head{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;background:none;border:none;text-align:left;cursor:pointer;font-family:var(--font);color:var(--text);}
+.meet-head:hover{background:rgba(27,79,216,.035);}
+.meet-date{width:50px;flex-shrink:0;text-align:center;border-radius:14px;padding:7px 0 8px;background:var(--blue);color:#fff;line-height:1;}
+.meet-date.past{background:var(--blue-mid);color:var(--blue-dark);}
+.meet-date .m{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.9;}
+.meet-date .d{font-size:21px;font-weight:700;letter-spacing:-.5px;margin-top:4px;}
+.meet-info{min-width:0;flex:1;}
+.meet-title{font-size:15px;font-weight:700;color:var(--blue-dark);letter-spacing:-.2px;}
+.meet-meta{font-size:12px;color:var(--text-2);margin-top:2px;}
+.meet-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.meet-chev{font-size:16px;color:var(--text-3);transition:transform .2s;flex-shrink:0;}
+.meet-card.open .meet-chev{transform:rotate(180deg);}
+.meet-body{display:none;padding:4px 18px 18px;border-top:1px solid #E6EDFB;}
+.meet-card.open .meet-body{display:block;}
+.meet-updated{font-size:11.5px;color:var(--text-3);margin:12px 0 12px;}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.ev-block{background:rgba(255,255,255,.8);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.ev-block-head{display:flex;align-items:baseline;gap:8px;padding:9px 12px;background:var(--blue-light);}
+.ev-no{font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.5px;white-space:nowrap;}
+.ev-name{font-size:13px;font-weight:700;color:var(--blue-dark);flex:1;min-width:0;}
+.ev-count{font-size:11px;font-weight:600;color:var(--text-3);}
+.ev-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #EEF3FC;font-size:12.5px;}
+.ev-row .nm,.relay-team .nm{flex:1;min-width:0;font-weight:600;}
+.relay-team{padding:8px 12px 7px;border-top:1px solid #EEF3FC;font-size:12.5px;}
+.relay-team .lane{display:inline-block;margin-bottom:4px;}
+.relay-team .nm{padding:1px 0;}
+.lane{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--blue-light);color:var(--blue-dark);white-space:nowrap;}
+.hit{background:var(--amber-bg);color:var(--amber);border-radius:4px;padding:0 3px;}
+.sw-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #EEF3FC;}
+.sw-row:first-child{border-top:none;}
+.sw-who{display:flex;align-items:center;gap:10px;width:210px;flex-shrink:0;font-weight:600;font-size:13px;}
+.sw-evs{display:flex;flex-wrap:wrap;gap:6px;padding-top:3px;}
+.sw-chip{font-size:11.5px;font-weight:600;background:var(--blue-light);color:var(--blue-dark);padding:3px 10px;border-radius:99px;white-space:nowrap;}
+.sw-chip small{font-size:10.5px;font-weight:700;color:var(--blue);margin-left:3px;}
+.ms-result{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:600;line-height:1.6;display:none;}
+.ms-result.ok{display:block;background:var(--green-bg);color:var(--green);}
+.ms-result.err{display:block;background:var(--red-light);color:var(--red-dark);}
+.ms-result.info{display:block;background:var(--blue-light);color:var(--blue-dark);}
+.ms-result ul{margin:6px 0 0 18px;font-weight:500;}
+.ms-hint{font-size:12px;color:var(--text-3);line-height:1.6;margin-top:12px;}
+.ms-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+a.btn{text-decoration:none;}
+
+/* ── DESKTOP “MORE” DROPDOWN (keeps the top bar from overflowing) ── */
+@media(min-width:1041px){
+  .nav{overflow:visible;}
+  .m-only{display:none;}
+  .more-wrap{display:block;position:relative;}
+  .nav-more{display:flex;}
+  .more-menu{display:none;position:absolute;right:0;top:calc(100% + 12px);width:210px;padding:8px;border-radius:18px;flex-direction:column;gap:2px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #fff;box-shadow:0 12px 36px rgba(15,46,138,.22);z-index:80;}
+  .nav.more-open .more-menu{display:flex;}
+  .more-menu .nav-item{justify-content:flex-start;gap:10px;padding:10px 12px;border-radius:12px;font-size:13px;}
+  .more-menu .nav-notif{margin-left:auto;}
+}
+@media(max-width:1040px){.d-only{display:none;}}
+
+/* ── MEMORIES ── */
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.mem-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .15s,transform .15s;}
+.mem-card:hover{box-shadow:0 10px 28px rgba(27,79,216,.2);transform:translateY(-2px);}
+.mem-card.static{cursor:default;}.mem-card.static:hover{transform:none;box-shadow:var(--shadow);}
+.mem-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#DCE6FA;}
+.mem-cap{padding:10px 13px 12px;font-size:13px;font-weight:600;color:var(--text);line-height:1.45;}
+.mem-by{font-size:11.5px;font-weight:500;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.mem-del{margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 2px;}
+.mem-actions{display:flex;gap:6px;padding:0 13px 13px;}
+.mem-previews{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;}
+.mem-prev{position:relative;width:78px;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.mem-prev img{width:100%;height:100%;object-fit:cover;display:block;}
+.mem-prev button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(15,46,138,.85);color:#fff;font-size:12px;line-height:1;cursor:pointer;}
+.mem-lightbox{position:fixed;inset:0;background:rgba(6,16,50,.9);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.mem-lightbox.open{opacity:1;pointer-events:all;}
+.mem-lightbox img{max-width:min(1000px,94vw);max-height:78vh;border-radius:14px;display:block;}
+.mem-lightbox .lb-cap{color:#fff;font-size:14px;font-weight:600;text-align:center;max-width:min(720px,90vw);}
+.mem-lightbox .lb-by{color:rgba(255,255,255,.7);font-size:12px;text-align:center;}
+.mem-lightbox .lb-close{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;}
+@media(max-width:600px){
+  .meet-head{flex-wrap:wrap;padding:12px 14px;gap:10px 12px;}
+  .meet-badges{order:5;width:100%;justify-content:flex-start;padding-left:62px;}
+  .meet-body{padding:2px 14px 14px;}
+  .sw-row{flex-direction:column;gap:6px;}
+  .sw-who{width:auto;}
+  .seg{width:100%;}.seg-btn{flex:1;justify-content:center;}
+}
+
+/* ── RESPONSIVE ── */
+/* ── BOTTOM TAB BAR (phones + tablets) ── */
+@media(max-width:1040px){
+  .app{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  .navbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94);}
+  .brand{margin-right:auto;}
+  .nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;margin:0 auto;max-width:640px;padding:6px;border-radius:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid #fff;box-shadow:0 8px 28px rgba(15,46,138,.22);}
+  .nav-item{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px;font-size:10.5px;border-radius:18px;}
+  .nav-item i{font-size:20px;}
+  .nav-item.active{background:var(--blue-light);color:var(--blue);box-shadow:none;}
+  .nav-more{display:flex;}
+  .more-wrap{display:contents;}
+  .more-menu{display:none;position:absolute;right:0;bottom:calc(100% + 10px);width:220px;padding:8px;border-radius:20px;flex-direction:column;gap:2px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #fff;box-shadow:0 12px 36px rgba(15,46,138,.28);}
+  .nav.more-open .more-menu{display:flex;}
+  .more-menu .nav-item{flex-direction:row;justify-content:flex-start;gap:11px;padding:11px 12px;font-size:13.5px;border-radius:12px;}
+  .more-menu .nav-item i{font-size:18px;}
+  .more-menu .nav-notif{margin-left:auto;}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom));}
+}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;}
+  .hero-next{flex-direction:row;align-items:flex-end;flex-wrap:wrap;}
+  .hn-days{font-size:46px;}
+}
+@media(max-width:760px){
+  .two-col{grid-template-columns:1fr;}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:600px){
+  .app{padding:10px 10px calc(96px + env(safe-area-inset-bottom));gap:12px;}
+  .navbar{top:8px;padding:6px 8px;gap:8px;}
+  .coach-link{padding:0;width:36px;height:36px;justify-content:center;}
+  .coach-link span{display:none;}
+  .page-title{font-size:21px;}
+  .titlebar{align-items:flex-start;}
+  .hero-main{padding:18px 18px 12px;}
+  .hero-title{font-size:25px;}
+  .hero-next{padding:18px;}
+  .stat-card{padding:13px 14px;}
+  .stat-num{font-size:26px;}
+  .card-header,.event-row,.form-section,.card-body{padding-left:14px;padding-right:14px;}
+  .gender-tabs{margin-left:12px;}
+  .dash-table{min-width:460px;}
+  .dash-table td{white-space:nowrap;}
+  .dash-table th,.dash-table td{padding-left:14px;padding-right:14px;}
+  .form-field input,.form-field select,.form-field textarea,.filter-select{font-size:16px;}
+  .cal-cell{min-height:60px;padding:3px 2px;}
+  .cal-chip{font-size:9px;padding:1px 4px;}
+  .cal-date-num{width:20px;height:20px;font-size:10.5px;}
+  .cal-header{padding:12px 14px;}
+  .video-grid{grid-template-columns:1fr;}
+  .dryland-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+  .modal{padding:20px;}
+}
+@media(max-width:420px){
+  .form-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:23px;}
+  .hn-days{font-size:40px;}
+}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}.loading-spinner{animation-duration:1.5s}}
 </style>
 </head>
 <body>
@@ -220,6 +429,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
   </div>
 </div>
 
+<!-- MEMORY LIGHTBOX -->
+<div class="mem-lightbox" id="mem-lightbox" onclick="if(event.target===this)closeMemory()">
+  <button class="lb-close" onclick="closeMemory()" aria-label="Close">&#10005;</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+  <div class="lb-by" id="lb-by"></div>
+</div>
+
 <!-- VIDEO MODAL -->
 <div class="video-modal-overlay" id="vid-modal">
   <div class="video-modal-inner">
@@ -228,50 +445,72 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
   </div>
 </div>
 
-<div style="display:flex;height:100vh;width:100%;overflow:hidden;">
 
-<aside class="sidebar">
-  <div class="sidebar-brand">
-    <div class="brand-mark">WHS</div>
-    <div><div class="brand-name">Westview</div><div class="brand-sub">Swim Team</div></div>
-  </div>
-  <nav class="sidebar-nav">
-    <div class="nav-section">Main</div>
-    <button class="nav-item active" onclick="goTo('home',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
-    <button class="nav-item" onclick="goTo('announcements',this)"><i class="ti ti-speakerphone"></i> Announcements<span class="nav-notif" id="ann-notif">0</span></button>
-    <button class="nav-item" onclick="goTo('events',this)"><i class="ti ti-calendar-event"></i> Events</button>
-    <button class="nav-item" onclick="goTo('times',this)"><i class="ti ti-clock"></i> Times</button>
-    <div class="nav-section">Team</div>
-    <button class="nav-item" onclick="goTo('team',this)"><i class="ti ti-users"></i> Roster</button>
-    <button class="nav-item" onclick="goTo('analytics',this)"><i class="ti ti-chart-bar"></i> Analytics</button>
-    <div class="nav-section">Training</div>
-    <button class="nav-item" onclick="goTo('calendar',this)"><i class="ti ti-calendar-month"></i> Practice Calendar</button>
-    <button class="nav-item" onclick="goTo('videos',this)"><i class="ti ti-brand-youtube"></i> Swim Videos</button>
-    <button class="nav-item" onclick="goTo('dryland',this)"><i class="ti ti-barbell"></i> Dryland Workouts</button>
-  </nav>
-  <div class="sidebar-footer">
-    <button class="coach-link" id="coach-nav" onclick="coachNavClick()"><i class="ti ti-shield"></i><span id="coach-nav-label">Coach Login</span><span class="coach-badge" id="coach-badge" style="display:none">COACH</span></button>
-  </div>
-</aside>
+<div class="app">
+  <header class="navbar glass">
+    <div class="brand"><div class="brand-mark">WHS</div><div class="brand-name">Westview Swim</div></div>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item active" onclick="goTo('home',this)"><i class="ti ti-layout-dashboard"></i> Home</button>
+      <button class="nav-item" onclick="goTo('events',this)"><i class="ti ti-calendar-event"></i> Events</button>
+      <button class="nav-item" onclick="goTo('meets',this)"><i class="ti ti-swimming"></i> Meets</button>
+      <button class="nav-item" onclick="goTo('times',this)"><i class="ti ti-stopwatch"></i> Times</button>
+      <!-- Roster / News / Memories sit in the top bar on desktop (d-only) and inside “More” on phones (m-only) -->
+      <button class="nav-item d-only" data-page="team" onclick="goTo('team',this)"><i class="ti ti-users"></i> Roster</button>
+      <button class="nav-item d-only" data-page="announcements" onclick="goTo('announcements',this)"><i class="ti ti-speakerphone"></i> News<span class="nav-notif ann-count">0</span></button>
+      <button class="nav-item d-only" data-page="memories" onclick="goTo('memories',this)"><i class="ti ti-camera"></i> Memories</button>
+      <div class="more-wrap">
+        <button class="nav-item nav-more" id="nav-more" onclick="this.closest('.nav').classList.toggle('more-open')" aria-label="More pages"><i class="ti ti-dots"></i> More</button>
+        <div class="more-menu">
+          <button class="nav-item m-only" data-page="team" onclick="goTo('team',this)"><i class="ti ti-users"></i> Roster</button>
+          <button class="nav-item m-only" data-page="memories" onclick="goTo('memories',this)"><i class="ti ti-camera"></i> Memories</button>
+          <button class="nav-item m-only" data-page="announcements" onclick="goTo('announcements',this)"><i class="ti ti-speakerphone"></i> News<span class="nav-notif ann-count">0</span></button>
+          <button class="nav-item" onclick="goTo('analytics',this)"><i class="ti ti-chart-bar"></i> Stats</button>
+          <button class="nav-item" onclick="goTo('calendar',this)"><i class="ti ti-calendar-month"></i> Calendar</button>
+          <button class="nav-item" onclick="goTo('videos',this)"><i class="ti ti-brand-youtube"></i> Videos</button>
+          <button class="nav-item" onclick="goTo('dryland',this)"><i class="ti ti-barbell"></i> Dryland</button>
+        </div>
+      </div>
+    </nav>
+    <button class="coach-link" id="coach-nav" onclick="coachNavClick()" aria-label="Coach login"><i class="ti ti-shield-lock"></i><span id="coach-nav-label">Coach login</span><span class="coach-badge" id="coach-badge" style="display:none">COACH</span></button>
+  </header>
 
-<div class="main">
   <div class="announce-strip hidden" id="announce-strip" onclick="navClick('announcements')">
     <i class="ti ti-speakerphone"></i>
     <span class="announce-strip-text" id="announce-strip-text"></span>
-    <span style="font-size:10.5px;opacity:.75;white-space:nowrap;">View all &rarr;</span>
+    <span style="font-size:11px;color:var(--text-3);white-space:nowrap;">View all &rarr;</span>
   </div>
-  <header class="topbar">
+
+  <div class="titlebar">
     <div><div class="page-title" id="topbar-title">Dashboard</div><div class="page-sub" id="topbar-sub">Welcome back.</div></div>
     <div class="topbar-right" id="topbar-action">
-      <span id="sync-status" style="font-size:11px;color:var(--text-3);font-weight:600;display:flex;align-items:center;gap:4px;"><span class="sync-dot off" id="sync-dot"></span><span id="sync-label">Connecting…</span></span>
       <span class="date-badge" id="today-date"></span>
     </div>
-  </header>
+  </div>
 
   <div class="content">
 
     <!-- HOME -->
     <div class="page active" id="page-home">
+      <div class="hero card">
+        <div class="hero-main">
+          <div class="eyebrow">Season 2026–27</div>
+          <div class="hero-title">Make a splash,<br>Westview.</div>
+          <div class="hero-sub">Your team overview, results and schedule in one place.</div>
+          <svg class="lanes" viewBox="0 0 400 94" fill="none" aria-hidden="true">
+            <g stroke="rgba(27,79,216,.3)" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"><line x1="0" y1="14" x2="400" y2="14"/><line x1="0" y1="36" x2="400" y2="36"/><line x1="0" y1="58" x2="400" y2="58"/><line x1="0" y1="80" x2="400" y2="80"/></g>
+            <g stroke-width="3" stroke-linecap="round" stroke-opacity=".35"><line x1="180" y1="14" x2="242" y2="14" stroke="#1B4FD8"/><line x1="100" y1="36" x2="162" y2="36" stroke="#C8202A"/><line x1="230" y1="58" x2="292" y2="58" stroke="#0F2E8A"/><line x1="40" y1="80" x2="102" y2="80" stroke="#5B8CFF"/></g>
+            <g stroke="#fff" stroke-width="2"><circle cx="250" cy="14" r="6.5" fill="#1B4FD8"/><circle cx="170" cy="36" r="6.5" fill="#C8202A"/><circle cx="300" cy="58" r="6.5" fill="#0F2E8A"/><circle cx="110" cy="80" r="6.5" fill="#5B8CFF"/></g>
+          </svg>
+        </div>
+        <div class="hero-next">
+          <div>
+            <div class="hn-label">Next meet</div>
+            <div class="hn-days" id="hero-days">—</div>
+            <div class="hn-text" id="hero-text">No upcoming events yet.</div>
+          </div>
+          <button class="hn-btn" onclick="navClick('events')">View schedule</button>
+        </div>
+      </div>
       <div class="stat-row">
         <div class="stat-card"><div class="stat-label">Team members</div><div class="stat-num" id="s-members">—</div><div class="stat-change up"><i class="ti ti-arrow-up"></i> Active roster</div></div>
         <div class="stat-card"><div class="stat-label">Upcoming events</div><div class="stat-num" id="s-events">—</div><div class="stat-change">This season</div></div>
@@ -285,7 +524,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
         </div>
         <div class="card">
           <div class="card-header"><span class="card-title">Recent personal bests</span><button class="card-link" onclick="navClick('times')">All times <i class="ti ti-arrow-right"></i></button></div>
-          <table class="dash-table"><thead><tr><th>Swimmer</th><th>Event</th><th>Time</th><th></th></tr></thead><tbody id="home-times"></tbody></table>
+          <div class="tw"><table class="dash-table"><thead><tr><th>Swimmer</th><th>Event</th><th>Time</th><th></th></tr></thead><tbody id="home-times"></tbody></table></div>
         </div>
       </div>
       <div class="card"><div class="notice-bar"><i class="ti ti-megaphone notice-icon"></i><div><div class="notice-text" id="notice-text">Welcome to Westview Swim Team.</div><div class="notice-from" id="notice-from">Westview Coaching Staff</div></div></div></div>
@@ -313,8 +552,43 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
         <div class="card-header"><span class="card-title">All events</span>
           <select class="filter-select" id="ev-filter" onchange="renderEvents()"><option value="">All types</option><option value="meet">Meets</option><option value="practice">Practices</option><option value="trial">Time Trials</option></select>
         </div>
-        <table class="dash-table"><thead><tr><th>Event</th><th>Type</th><th>Date</th><th>Time</th><th>Location</th><th></th></tr></thead><tbody id="events-tbody"></tbody></table>
+        <div class="tw"><table class="dash-table"><thead><tr><th>Event</th><th>Type</th><th>Date</th><th>Time</th><th>Location</th><th></th></tr></thead><tbody id="events-tbody"></tbody></table></div>
       </div>
+    </div>
+
+    <!-- MEETS -->
+    <div class="page" id="page-meets">
+      <div class="card meet-toolbar">
+        <div class="meet-search"><i class="ti ti-search"></i><input id="meet-q" type="search" placeholder="Find a swimmer…" oninput="setMeetQuery(this.value)" autocomplete="off"></div>
+        <div class="seg" id="meet-seg">
+          <button class="seg-btn active" onclick="setMeetView('event',this)"><i class="ti ti-list-numbers"></i> By event</button>
+          <button class="seg-btn" onclick="setMeetView('swimmer',this)"><i class="ti ti-user"></i> By swimmer</button>
+        </div>
+      </div>
+      <div class="meets-list" id="meets-list"></div>
+    </div>
+
+    <!-- MEMORIES -->
+    <div class="page" id="page-memories">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Share a memory</span><span class="badge badge-amber">A coach reviews every photo first</span></div>
+        <div class="form-section">
+          <input type="file" id="mem-file" accept="image/*" multiple style="display:none" onchange="pickMemoryPhotos(this.files)">
+          <div class="upload-zone" onclick="document.getElementById('mem-file').click()">
+            <i class="ti ti-photo-plus"></i>
+            <div class="upload-zone-title">Add photos</div>
+            <div class="upload-zone-sub">JPG or PNG · up to 5 at a time</div>
+          </div>
+          <div class="mem-previews" id="mem-previews"></div>
+          <div class="form-grid" style="margin:12px 0;">
+            <div class="form-field"><label>Caption (optional)</label><input id="mem-caption" maxlength="200" placeholder="e.g. Relay team after districts"></div>
+            <div class="form-field"><label>Your name (optional)</label><input id="mem-name" maxlength="60" placeholder="e.g. Maya"></div>
+          </div>
+          <button class="btn btn-primary" id="mem-submit" onclick="submitMemories()"><i class="ti ti-send"></i> Submit for approval</button>
+          <div class="ms-result" id="mem-result" role="status"></div>
+        </div>
+      </div>
+      <div class="mem-grid" id="mem-grid"></div>
     </div>
 
     <!-- TIMES -->
@@ -341,7 +615,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
         <div style="padding:9px 14px;border-bottom:1px solid var(--border);">
           <select class="filter-select" id="times-filter" onchange="renderTimes()"><option value="">All strokes</option><option>Freestyle</option><option>Backstroke</option><option>Breaststroke</option><option>Butterfly</option><option>Individual Medley</option></select>
         </div>
-        <table class="dash-table"><thead><tr><th>Swimmer</th><th>Stroke</th><th>Dist</th><th>Time</th><th>Date</th><th></th></tr></thead><tbody id="times-tbody"></tbody></table>
+        <div class="tw"><table class="dash-table"><thead><tr><th>Swimmer</th><th>Stroke</th><th>Dist</th><th>Time</th><th>Date</th><th></th></tr></thead><tbody id="times-tbody"></tbody></table></div>
       </div>
     </div>
 
@@ -352,7 +626,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
           <button class="gender-tab active" onclick="setTeamGender('girls',this)"><i class="ti ti-gender-female"></i> Girls</button>
           <button class="gender-tab" onclick="setTeamGender('boys',this)"><i class="ti ti-gender-male"></i> Boys</button>
         </div>
-        <table class="dash-table"><thead><tr><th>Swimmer</th><th>Grade</th><th>Specialty</th><th>Best</th><th>Status</th></tr></thead><tbody id="team-tbody"></tbody></table>
+        <div class="tw"><table class="dash-table"><thead><tr><th>Swimmer</th><th>Grade</th><th>Specialty</th><th>Best</th><th>Status</th></tr></thead><tbody id="team-tbody"></tbody></table></div>
       </div>
       <div class="two-col">
         <div class="card">
@@ -433,7 +707,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 
     <!-- COACH PORTAL -->
     <div class="page" id="page-teacher">
-      <div style="background:var(--red);padding:18px 20px;border-radius:9px;">
+      <div class="coach-hero">
         <div style="font-weight:800;font-size:16px;color:#fff;">Coach Portal</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px;">Manage the team, post announcements, and import meet results. Changes sync to all devices instantly.</div>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
@@ -442,6 +716,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
           <div style="background:rgba(255,255,255,0.15);border-radius:7px;padding:9px 14px;"><div style="font-weight:800;font-size:20px;color:#fff;" id="ts-times">—</div><div style="font-size:9.5px;color:rgba(255,255,255,.7);text-transform:uppercase;font-weight:700;">Times</div></div>
           <div style="background:rgba(255,255,255,0.15);border-radius:7px;padding:9px 14px;"><div style="font-weight:800;font-size:20px;color:#fff;" id="ts-pbs">—</div><div style="font-size:9.5px;color:rgba(255,255,255,.7);text-transform:uppercase;font-weight:700;">PBs</div></div>
         </div>
+      </div>
+      <div class="card" id="mem-pending-card">
+        <div class="card-header"><span class="card-title">Memories awaiting approval</span><span class="badge badge-amber" id="mem-pending-count">0 pending</span></div>
+        <div class="card-body"><div class="mem-grid" id="mem-pending-grid"></div></div>
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">Import meet results (PDF)</span><span class="badge badge-green">Local parser — no API</span></div>
@@ -457,6 +735,28 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
             <div class="upload-status" id="upload-status">Reading…</div>
           </div>
         </div>
+      </div>
+      <div class="card" id="meet-import-card">
+        <div class="card-header"><span class="card-title">Import meet lineup</span><span class="badge badge-blue">Coaches only</span></div>
+        <div class="form-section">
+          <div class="form-grid full"><div class="form-field"><label>Google Sheet link</label><input id="ms-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div></div>
+          <div class="form-grid">
+            <div class="form-field"><label>Meet name (if not in sheet)</label><input id="ms-name" placeholder="e.g. vs Jefferson High"></div>
+            <div class="form-field"><label>Date (if not in sheet)</label><input id="ms-date" type="date"></div>
+            <div class="form-field"><label>Location (optional)</label><input id="ms-loc" placeholder="Pool or venue"></div>
+          </div>
+          <div class="ms-actions">
+            <button class="btn btn-primary" id="ms-go" onclick="importMeetSheet()"><i class="ti ti-file-import"></i> Import from sheet</button>
+            <input type="file" id="ms-pdf" accept=".pdf,application/pdf" style="display:none" onchange="importMeetPDF(this.files[0])">
+            <button class="btn btn-ghost" onclick="document.getElementById('ms-pdf').click()"><i class="ti ti-file-type-pdf"></i> Upload line-up PDF</button>
+            <input type="file" id="ms-file" accept=".csv,text/csv" style="display:none" onchange="importMeetCSV(this.files[0])">
+            <button class="btn btn-ghost" onclick="document.getElementById('ms-file').click()"><i class="ti ti-upload"></i> Upload CSV</button>
+            <a class="btn btn-ghost" href="/meet-lineup-template.csv" download><i class="ti ti-download"></i> Template</a>
+          </div>
+          <div class="ms-result" id="ms-result" role="status"></div>
+          <div class="ms-hint">Share the sheet as <b>Anyone with the link → Viewer</b>. One row per swimmer per event: <b>Meet, Date, Location, Event #, Event, Swimmer, Lane</b>. Relays need no lane — just list the swimmers under the relay. You can also upload the printable line-up PDF directly; the meet name and date are read from its heading. Importing the same meet name and date again replaces its lineup.</div>
+        </div>
+        <div class="tw"><table class="dash-table"><thead><tr><th>Meet</th><th>Date</th><th>Swimmers</th><th>Entries</th><th>Source</th><th></th></tr></thead><tbody id="meet-admin-tbody"></tbody></table></div>
       </div>
       <div class="two-col">
         <div class="card">
@@ -479,24 +779,23 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
       </div>
       <div class="card">
         <div class="card-header"><span class="card-title">Swimmer progress</span></div>
-        <table class="dash-table"><thead><tr><th>Swimmer</th><th>Gender</th><th>Specialty</th><th>Times</th><th>Best</th><th>Progress</th><th>Note</th></tr></thead><tbody id="teacher-tbody"></tbody></table>
+        <div class="tw"><table class="dash-table"><thead><tr><th>Swimmer</th><th>Gender</th><th>Specialty</th><th>Times</th><th>Best</th><th>Progress</th><th>Note</th></tr></thead><tbody id="teacher-tbody"></tbody></table></div>
       </div>
     </div>
 
   </div>
 </div>
-</div>
 
 <div class="toast" id="toast"><i class="ti ti-check" id="toast-icon"></i> <span id="toast-msg">Saved.</span></div>
 
 <script>
+if(window.Chart){Chart.defaults.font.family="'Plus Jakarta Sans',system-ui,sans-serif";Chart.defaults.color='#51617F';}
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
 // ── STATE ─────────────────────────────────────────────────
-const AC=[['#EBF1FD','#0F2E8A'],['#FCEDEF','#8C141C'],['#DCFCE7','#166534'],['#FEF3C7','#92400E'],['#F3E8FF','#5B21B6'],['#FFF7ED','#9A3412']];
+const AC=[['#D6E4FF','#0F2E8A'],['#1B4FD8','#ffffff'],['#FDE7E9','#8C141C'],['#E6EEFF','#1B4FD8'],['#0F2E8A','#ffffff'],['#C9DAFF','#0F2E8A']];
 let db={events:[],times:[],team:[],announcements:[],calEvents:[],nextId:200};
-const COACH_USER='westviewCoach',COACH_PASS='swim26west';
-let coachLoggedIn=false;
+let coachLoggedIn=false,coachToken=null; // credentials are checked by the server (/api/login)
 
 // ── API ───────────────────────────────────────────────────
 async function api(method,path,body){
@@ -510,13 +809,11 @@ async function api(method,path,body){
 async function loadAll(){
   try{
     db=await api('GET','/all');
-    setSyncStatus(true);
     document.getElementById('loading-overlay').style.display='none';
     renderHome();
     renderCalendar();
     updateAnnounceBar();
   }catch(e){
-    setSyncStatus(false);
     document.getElementById('loading-overlay').style.display='none';
     toast('Could not connect to server.',true);
   }
@@ -527,39 +824,51 @@ setInterval(async()=>{
   try{
     const fresh=await api('GET','/all');
     db=fresh;
-    setSyncStatus(true);
     // Re-render current page silently
     const activePage=document.querySelector('.page.active')?.id?.replace('page-','');
     if(activePage==='home')renderHome();
     if(activePage==='events')renderEvents();
+    if(activePage==='meets')renderMeets();
+    if(activePage==='memories')renderMemories();
+    if(coachLoggedIn)loadPendingMemories(true);
     if(activePage==='times')renderTimes();
     if(activePage==='team')renderTeam();
     if(activePage==='announcements')renderAnnouncements();
     if(activePage==='calendar')renderCalendar();
     if(activePage==='teacher')renderTeacher();
     updateAnnounceBar();
-  }catch{setSyncStatus(false);}
+  }catch{/* offline: try again at the next tick */}
 },15000);
-
-function setSyncStatus(ok){
-  document.getElementById('sync-dot').className='sync-dot'+(ok?'':' off');
-  document.getElementById('sync-label').textContent=ok?'Live sync':'Offline';
-}
 
 // ── AUTH ──────────────────────────────────────────────────
 function coachNavClick(){if(coachLoggedIn)goTo('teacher',document.getElementById('coach-nav'));else{openModal('login-modal');setTimeout(()=>document.getElementById('login-user').focus(),200);}}
-function doLogin(){
+async function doLogin(){
   const u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value;
-  if(u===COACH_USER&&p===COACH_PASS){
-    coachLoggedIn=true;
-    document.getElementById('login-err').style.display='none';
-    closeModal('login-modal');
-    document.getElementById('coach-nav-label').textContent='Coach Portal';
-    document.getElementById('coach-badge').style.display='';
-    document.getElementById('coach-nav').classList.add('logged-in');
-    goTo('teacher',document.getElementById('coach-nav'));
-    toast('Welcome, Coach Williams.');
-  }else{document.getElementById('login-err').style.display='block';document.getElementById('login-pass').value='';}
+  const err=document.getElementById('login-err');
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    if(r.status===401){err.textContent='Incorrect username or password.';err.style.display='block';document.getElementById('login-pass').value='';return;}
+    if(!r.ok)throw new Error('login failed');
+    coachToken=(await r.json()).token;
+  }catch{err.textContent='Could not reach the server. Try again.';err.style.display='block';return;}
+  coachLoggedIn=true;
+  err.style.display='none';
+  closeModal('login-modal');
+  document.getElementById('login-pass').value='';
+  document.getElementById('coach-nav-label').textContent='Coach Portal';
+  document.getElementById('coach-badge').style.display='';
+  document.getElementById('coach-nav').classList.add('logged-in');
+  goTo('teacher',document.getElementById('coach-nav'));
+  toast('Welcome, Coach Williams.');
+  setTimeout(()=>loadPendingMemories(false),2900); // after the welcome toast: say if photos are waiting
+}
+// Called when the server says the coach session is gone (e.g. the server restarted)
+function coachSignedOut(){
+  coachLoggedIn=false;coachToken=null;
+  document.getElementById('coach-nav-label').textContent='Coach login';
+  document.getElementById('coach-badge').style.display='none';
+  document.getElementById('coach-nav').classList.remove('logged-in');
+  navClick('home');openModal('login-modal');
 }
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
@@ -573,7 +882,7 @@ const BLBL={meet:'Meet',practice:'Practice',trial:'Time Trial',lapathon:'Lap-a-t
 function setDate(){const e=document.getElementById('today-date');if(e)e.textContent=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}
 function toast(msg,err=false){document.getElementById('toast-msg').textContent=msg;document.getElementById('toast-icon').style.color=err?'#f87171':'#4ade80';const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function fmtTime(s){const sec=parseFloat(s);if(isNaN(sec))return s;if(sec<60)return sec.toFixed(2)+'s';return Math.floor(sec/60)+':'+(sec%60).toFixed(2).padStart(5,'0');}
-const PM={home:{title:'Dashboard',sub:"Welcome back — here's your team overview."},announcements:{title:'Announcements',sub:'Team-wide news and coach messages.'},events:{title:'Events',sub:'Meets, time trials, and competitions.'},times:{title:'Times',sub:'Swimmer times by gender.'},team:{title:'Roster',sub:'Girls and boys team roster.'},analytics:{title:'Analytics',sub:'Performance charts and statistics.'},calendar:{title:'Practice Calendar',sub:'Schedule practices and team events.'},videos:{title:'Swim Videos',sub:'Top technique and training videos.'},dryland:{title:'Dryland Workouts',sub:'Swimmer-specific strength and conditioning.'},teacher:{title:'Coach Portal',sub:'Restricted — coaching staff only.'}};
+const PM={home:{title:'Dashboard',sub:"Welcome back — here's your team overview."},announcements:{title:'Announcements',sub:'Team-wide news and coach messages.'},events:{title:'Events',sub:'Meets, time trials, and competitions.'},meets:{title:'Meets',sub:"Dates, lineups and who's swimming what."},memories:{title:'Memories',sub:'Photos from the pool, the meets and the bus rides.'},times:{title:'Times',sub:'Swimmer times by gender.'},team:{title:'Roster',sub:'Girls and boys team roster.'},analytics:{title:'Analytics',sub:'Performance charts and statistics.'},calendar:{title:'Practice Calendar',sub:'Schedule practices and team events.'},videos:{title:'Swim Videos',sub:'Top technique and training videos.'},dryland:{title:'Dryland Workouts',sub:'Swimmer-specific strength and conditioning.'},teacher:{title:'Coach Portal',sub:'Restricted — coaching staff only.'}};
 
 function goTo(page,btn){
   if(page==='teacher'&&!coachLoggedIn){coachNavClick();return;}
@@ -581,6 +890,8 @@ function goTo(page,btn){
   document.querySelectorAll('.nav-item,.coach-link').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(btn)btn.classList.add('active');
+  document.querySelectorAll('.nav-item[data-page="'+page+'"]').forEach(b=>b.classList.add('active'));
+  {const nv=document.querySelector('.nav');if(nv)nv.classList.remove('more-open');const mm=document.getElementById('nav-more');if(mm&&btn&&btn.closest&&btn.closest('.more-menu'))mm.classList.add('active');}
   const m=PM[page]||{};
   document.getElementById('topbar-title').textContent=m.title||'';
   document.getElementById('topbar-sub').textContent=m.sub||'';
@@ -588,11 +899,14 @@ function goTo(page,btn){
   let extra='';
   if(page==='events')extra='<button class="btn btn-primary btn-sm" onclick="document.getElementById(\'event-form-card\').style.display=\'\'"><i class="ti ti-plus"></i> Add event</button>';
   else if(page==='times')extra='<button class="btn btn-primary btn-sm" onclick="document.getElementById(\'times-form-card\').style.display=\'\'"><i class="ti ti-plus"></i> Log time</button>';
-  ar.innerHTML=`<span id="sync-status" style="font-size:11px;color:var(--text-3);font-weight:600;display:flex;align-items:center;gap:4px;"><span class="sync-dot${document.getElementById('sync-dot')?.classList.contains('off')?' off':''}" id="sync-dot"></span><span id="sync-label">${document.getElementById('sync-label')?.textContent||'Live sync'}</span></span>${extra}<span class="date-badge" id="today-date"></span>`;
+  if(page==='meets'&&coachLoggedIn)extra='<button class="btn btn-primary btn-sm" onclick="openMeetImport()"><i class="ti ti-file-spreadsheet"></i> Import lineup</button>';
+  ar.innerHTML=`${extra}<span class="date-badge" id="today-date"></span>`;
   setDate();
   if(page==='home')renderHome();
   if(page==='announcements')renderAnnouncements();
   if(page==='events')renderEvents();
+  if(page==='meets')renderMeets();
+  if(page==='memories')renderMemories();
   if(page==='times')renderTimes();
   if(page==='team')renderTeam();
   if(page==='analytics')setTimeout(renderAnalytics,60);
@@ -601,18 +915,33 @@ function goTo(page,btn){
   if(page==='dryland')renderDryland();
   if(page==='teacher')renderTeacher();
 }
-function navClick(page){let f=null;document.querySelectorAll('.nav-item').forEach(b=>{if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+page+"'"))f=b;});goTo(page,f);}
+function navClick(page){
+  // some pages have two buttons (top bar on desktop, "More" menu on phones): use the one that is showing
+  const m=[...document.querySelectorAll('.nav-item')].filter(b=>b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+page+"'"));
+  goTo(page,m.find(b=>b.offsetParent)||m[m.length-1]||null);
+}
 
 function updateAnnounceBar(){
   if(!db.announcements||!db.announcements.length){document.getElementById('announce-strip').classList.add('hidden');return;}
   document.getElementById('announce-strip').classList.remove('hidden');
   const a=db.announcements[0];
   document.getElementById('announce-strip-text').textContent='['+a.date+'] '+a.title+' — '+a.text.slice(0,70)+(a.text.length>70?'…':'');
-  document.getElementById('ann-notif').textContent=db.announcements.length;
+  document.querySelectorAll('.ann-count').forEach(e=>{e.textContent=db.announcements.length;});
 }
 
 // ── HOME ──────────────────────────────────────────────────
-function renderHome(){
+function renderHero(){
+  const today=new Date().toISOString().slice(0,10);
+  const up=(db.events||[]).filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const d=document.getElementById('hero-days'),t=document.getElementById('hero-text');
+  if(!d||!t)return;
+  if(!up){d.textContent='—';t.textContent='No upcoming events yet.';return;}
+  const days=Math.round((new Date(up.date+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+  d.textContent=days;
+  const when=new Date(up.date+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  t.textContent=(days===1?'day':'days')+' · '+up.name+' · '+when;
+}
+function renderHome(){renderHero();
   document.getElementById('s-members').textContent=(db.team||[]).filter(s=>s.status==='active').length;
   document.getElementById('s-events').textContent=(db.events||[]).length;
   document.getElementById('s-times').textContent=(db.times||[]).length;
@@ -853,7 +1182,7 @@ async function parsePDF(text,filename){
   });
   await Promise.all(promises);
   document.getElementById('upload-bar').style.width='100%';
-  document.getElementById('upload-status').textContent=added>0?`Done — ${added} times imported (${pbs} PBs) and saved to server.`:'No times found. Check this is a Westview meet PDF.';
+  document.getElementById('upload-status').textContent=added>0?`Done — ${added} times imported (${pbs} PBs) and saved to server.`:'No times found. Check this is a Westview meet PDF. (A line-up PDF goes in “Upload line-up PDF” under Import meet lineup.)';
   setTimeout(()=>{document.getElementById('upload-progress').style.display='none';document.getElementById('upload-bar').style.width='0%';},4000);
   renderHome();
   if(added>0)toast(`Imported ${added} times — synced to all devices`);
@@ -862,6 +1191,7 @@ async function parsePDF(text,filename){
 
 // ── TEACHER ───────────────────────────────────────────────
 function renderTeacher(){
+  renderMeetAdmin();renderPendingMemories();
   const team=db.team||[],times=db.times||[];
   document.getElementById('ts-swimmers').textContent=team.length;
   document.getElementById('ts-events').textContent=(db.events||[]).length;
@@ -879,9 +1209,333 @@ async function saveNote(){
   document.getElementById('note-text').value='';toast('Note saved.');
 }
 
+// ── MEETS ─────────────────────────────────────────────────
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function localISO(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtMeetDate(iso){return new Date(iso+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});}
+let _meetView='event',_meetQuery='',_meetOpen=new Set(),_meetInit=false;
+function setMeetView(v,btn){_meetView=v;document.querySelectorAll('#meet-seg .seg-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMeets();}
+function setMeetQuery(q){_meetQuery=q.trim().toLowerCase();renderMeets();}
+function toggleMeet(id){if(_meetOpen.has(id))_meetOpen.delete(id);else _meetOpen.add(id);renderMeets();}
+const meetHit=n=>_meetQuery&&n.toLowerCase().includes(_meetQuery);
+const hl=n=>meetHit(n)?`<span class="hit">${esc(n)}</span>`:esc(n);
+const evKey=e=>(e.eventNo??'')+'|'+e.event;
+
+// By event: keeps the order events appear in the sheet. Individual events show each swimmer's lane;
+// relays show just the relay and who is on it (no lanes).
+function meetEventsHTML(all){
+  const order=[],map=new Map();
+  all.forEach(e=>{const k=evKey(e);if(!map.has(k)){map.set(k,{no:e.eventNo,name:e.event,list:[]});order.push(k);}map.get(k).list.push(e);});
+  const blocks=order.map(k=>{
+    const ev=map.get(k);
+    const list=ev.list.filter(e=>!_meetQuery||meetHit(e.swimmer));
+    if(!list.length)return '';
+    const relay=ev.list.some(e=>e.relay);
+    const rows=list.map(e=>`<div class="ev-row"><span class="nm">${hl(e.swimmer)}</span>${e.lane!=null?`<span class="lane">Lane ${esc(e.lane)}</span>`:''}</div>`).join('');
+    return `<div class="ev-block"><div class="ev-block-head">${ev.no!=null?`<span class="ev-no">EVENT ${esc(ev.no)}</span>`:''}<span class="ev-name">${esc(ev.name)}</span>${relay?'<span class="lane">Relay</span>':''}<span class="ev-count">${list.length}</span></div>${rows}</div>`;
+  }).join('');
+  return blocks?`<div class="ev-grid">${blocks}</div>`:'';
+}
+
+// By swimmer: each swimmer with every event they are in
+function meetSwimmersHTML(all){
+  const map=new Map();
+  all.forEach(e=>{const k=e.swimmer.toLowerCase();if(!map.has(k))map.set(k,{name:e.swimmer,list:[]});map.get(k).list.push(e);});
+  const rows=[...map.values()].filter(s=>!_meetQuery||meetHit(s.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>{
+    const[bg,fg]=avatarColor(s.name);
+    return `<div class="sw-row"><div class="sw-who"><div class="avatar" style="background:${bg};color:${fg}">${esc(initials(s.name))}</div><span>${hl(s.name)}</span></div><div class="sw-evs">${s.list.map(e=>`<span class="sw-chip">${esc(e.event)}${e.lane!=null?`<small>Lane ${esc(e.lane)}</small>`:''}</span>`).join('')}</div></div>`;
+  }).join('');
+  return rows;
+}
+
+function renderMeets(){
+  const el=document.getElementById('meets-list');if(!el)return;
+  const today=localISO(),q=_meetQuery;
+  const meets=(db.meets||[]);
+  const upcoming=meets.filter(m=>m.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const past=meets.filter(m=>m.date<today).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!_meetInit&&meets.length){_meetOpen.add((upcoming[0]||past[0]).id);_meetInit=true;} // open the next meet by default
+  const card=(m,isPast)=>{
+    const all=m.entries||[];
+    if(q&&!all.some(e=>meetHit(e.swimmer)))return '';
+    const open=q?true:_meetOpen.has(m.id);
+    const swimmers=new Set(all.map(e=>e.swimmer.toLowerCase())).size;
+    const events=new Set(all.map(evKey)).size;
+    const d=new Date(m.date+'T00:00:00');
+    let body='';
+    if(open){
+      const inner=_meetView==='event'?meetEventsHTML(all):meetSwimmersHTML(all);
+      body=(m.updated?`<div class="meet-updated">Lineup updated ${esc(new Date(m.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</div>`:'')+(inner||'<div class="empty-state"><p>No swimmers listed yet.</p></div>');
+    }
+    return `<div class="card meet-card${open?' open':''}">
+      <button class="meet-head" onclick="toggleMeet(${m.id})" aria-expanded="${open}">
+        <div class="meet-date${isPast?' past':''}"><div class="m">${d.toLocaleDateString('en-US',{month:'short'})}</div><div class="d">${d.getDate()}</div></div>
+        <div class="meet-info"><div class="meet-title">${esc(m.name)}</div><div class="meet-meta">${esc(fmtMeetDate(m.date))}${m.location?' · '+esc(m.location):''}</div></div>
+        <div class="meet-badges"><span class="badge badge-blue">${events} event${events===1?'':'s'}</span><span class="badge badge-grey">${swimmers} swimmer${swimmers===1?'':'s'}</span>${isPast?'':'<span class="badge badge-green">Upcoming</span>'}</div>
+        <i class="ti ti-chevron-down meet-chev"></i>
+      </button>
+      <div class="meet-body">${body}</div></div>`;
+  };
+  const up=upcoming.map(m=>card(m,false)).join(''),pa=past.map(m=>card(m,true)).join('');
+  let html=(up?'<div class="meet-group-label">Upcoming</div>'+up:'')+(pa?'<div class="meet-group-label">Past meets</div>'+pa:'');
+  if(!html){
+    html=`<div class="card"><div class="empty-state"><i class="ti ti-swimming"></i><p>${q?'No swimmers match “'+esc(_meetQuery)+'”.':'No meets posted yet.'}</p>${!q&&coachLoggedIn?'<p style="margin-top:6px;">Use <b>Import lineup</b> to add a Google Sheet.</p>':''}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+
+// ── Coach: import lineups (needs the coach login) ─────────
+async function coachApi(method,path,body){
+  const r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+coachToken},body:body?JSON.stringify(body):undefined});
+  const data=await r.json().catch(()=>({}));
+  if(r.status===401){coachSignedOut();throw new Error('Your coach session expired — please sign in again.');}
+  if(!r.ok)throw new Error(data.error||(r.status===404||r.status===405?'The server doesn’t have this feature yet. Replace server.js with the new version and restart it.':'Request failed (error '+r.status+').'));
+  return data;
+}
+function openMeetImport(){goTo('teacher',document.getElementById('coach-nav'));setTimeout(()=>{const c=document.getElementById('meet-import-card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});},120);}
+function showImportResult(kind,html){const r=document.getElementById('ms-result');if(!r)return;r.className='ms-result '+kind;r.innerHTML=html;}
+const fv=id=>(document.getElementById(id)?.value||'').trim();
+const meetOverrides=()=>({meet:fv('ms-name'),date:fv('ms-date'),location:fv('ms-loc')});
+async function importMeetSheet(){
+  const url=fv('ms-url');
+  if(!url){showImportResult('err','Paste the Google Sheet link first.');return;}
+  await runMeetImport('/meets/import-sheet',{url,...meetOverrides()});
+}
+// ── Line-up PDF reader ────────────────────────────────────
+// pages: [{width,height,items:[{s,x,y,w}]}] with y measured from the top of its page.
+// Reads "Event N: name" headings, the swimmer names under them, and each swimmer's lane.
+// Relays are kept as just the relay (no lane).
+const isRelayName=n=>/relay/i.test(n)||/\b(MR|FR)\b/.test(n);
+function parseLineupPages(pages){
+  const toks=[];
+  pages.forEach((p,i)=>p.items.forEach(it=>{const s=String(it.s).trim();if(s)toks.push({s,x:it.x,x1:it.x+it.w,y:it.y+i*p.height});}));
+  const MID=((pages[0]&&pages[0].width)||792)/2; // two events sit side by side: left and right half of the page
+  const rowsOf=ts=>{const rows=[];[...ts].sort((a,b)=>a.y-b.y||a.x-b.x).forEach(t=>{const r=rows.find(r=>Math.abs(r.y-t.y)<2.5);if(r)r.t.push(t);else rows.push({y:t.y,t:[t]});});rows.forEach(r=>r.t.sort((a,b)=>a.x-b.x));return rows;};
+  const heads=[];
+  toks.forEach(t=>{const m=t.s.match(/^Event\s+(\d+)\s*:\s*(.*)$/i);if(m)heads.push({no:+m[1],name:m[2].replace(/\s*-\s*$/,'').trim(),half:t.x<MID?0:1,y:t.y,tok:t});});
+  heads.sort((a,b)=>a.y-b.y||a.half-b.half);
+  // heading like "@ SRDG (02/07/25)" gives the meet name and date
+  let meet='',date='';
+  const firstY=heads.length?heads[0].y:1e9;
+  for(const t of toks){
+    if(t.y>=firstY)break;
+    const m=t.s.match(/^(.*?)\s*\((\d{1,2})\/(\d{1,2})\/(\d{2,4})\)\s*$/);
+    if(m){meet=m[1].trim();date=(m[4].length===2?'20'+m[4]:m[4])+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');break;}
+  }
+  const entries=[];
+  heads.forEach(h=>{
+    const below=heads.filter(o=>o.half===h.half&&o.y>h.y+1).map(o=>o.y);
+    const y1=below.length?Math.min(...below):1e9;
+    const blk=toks.filter(t=>t!==h.tok&&t.y>h.y+4&&t.y<y1-1&&(t.x<MID)===(h.half===0)&&!(t.x<MID&&t.x1>MID)); // ignore centred banners
+    const isNum=t=>/^\d{1,2}$/.test(t.s);
+    const digits=blk.filter(isNum),names=blk.filter(t=>!isNum(t));
+    const relay=isRelayName(h.name);
+    if(relay){
+      // a row of lane numbers ("3 5 1") marks the team columns; list column by column so each team stays together
+      const dr=rowsOf(digits).find(r=>r.t.length>=2&&r.t[r.t.length-1].x-r.t[0].x>100);
+      if(dr){
+        const cols=dr.t.map(d=>d.x-23.5),by=cols.map(()=>[]);
+        rowsOf(names).forEach(r=>r.t.forEach(n=>{let k=0;cols.forEach((c,i)=>{if(Math.abs(c-n.x)<Math.abs(cols[k]-n.x))k=i;});by[k].push(n);}));
+        by.forEach(l=>l.forEach(n=>entries.push({eventNo:h.no,event:h.name,swimmer:n.s,lane:null})));
+        return;
+      }
+    }
+    rowsOf(names).forEach(r=>r.t.forEach(n=>{
+      let lane=null;
+      if(!relay&&digits.length){const d=digits.reduce((a,b)=>Math.abs(b.y-n.y)<Math.abs(a.y-n.y)?b:a);if(Math.abs(d.y-n.y)<=6)lane=+d.s;}
+      entries.push({eventNo:h.no,event:h.name,swimmer:n.s,lane});
+    }));
+  });
+  return{meet,date,entries};
+}
+async function importMeetPDF(file){
+  if(!file)return;
+  showImportResult('info','Reading the PDF…');
+  try{
+    if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and try again.');
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const pages=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+      pages.push({width:vp.width,height:vp.height,items:tc.items.map(it=>({s:it.str,x:it.transform[4],y:vp.height-it.transform[5],w:it.width}))});
+    }
+    const r=parseLineupPages(pages);
+    if(!r.entries.length)throw new Error('Could not find any events in that PDF. Is it a printable line-up?');
+    const o=meetOverrides();
+    await runMeetImport('/meets/import-entries',{meet:o.meet||r.meet,date:o.date||r.date,location:o.location,entries:r.entries});
+  }catch(e){showImportResult('err',esc(e.message));}
+  document.getElementById('ms-pdf').value='';
+}
+async function importMeetCSV(file){
+  if(!file)return;
+  const csv=await file.text();
+  await runMeetImport('/meets/import-csv',{csv,...meetOverrides()});
+  document.getElementById('ms-file').value='';
+}
+async function runMeetImport(path,body){
+  const btn=document.getElementById('ms-go');if(btn)btn.disabled=true;
+  showImportResult('info','Importing…');
+  try{
+    const r=await coachApi('POST',path,body);
+    db.meets=r.meets;
+    r.imported.forEach(m=>_meetOpen.add(m.id));
+    renderMeets();renderMeetAdmin();
+    let html=r.imported.map(m=>`✓ <b>${esc(m.name)}</b> · ${esc(fmtMeetDate(m.date))} — ${m.swimmers} swimmers, ${m.entries} entries${m.created?'':' (lineup replaced)'}`).join('<br>');
+    if(r.skippedCount)html+=`<ul><li>${r.skippedCount} row${r.skippedCount===1?'':'s'} skipped:</li>${r.skipped.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+    showImportResult(r.skippedCount?'info':'ok',html);
+    toast('Meet lineup imported.');
+  }catch(e){showImportResult('err',esc(e.message));}
+  finally{if(btn)btn.disabled=false;}
+}
+async function resyncMeet(id,btn){
+  if(btn)btn.disabled=true;
+  try{
+    const r=await coachApi('POST','/meets/'+id+'/resync');
+    db.meets=r.meets;renderMeets();renderMeetAdmin();
+    toast('Re-synced from the Google Sheet.');
+  }catch(e){toast(e.message,true);}
+  finally{if(btn)btn.disabled=false;}
+}
+async function deleteMeet(id){
+  if(!confirm('Delete this meet and its lineup?'))return;
+  try{const r=await coachApi('DELETE','/meets/'+id);db.meets=r.meets;_meetOpen.delete(id);renderMeets();renderMeetAdmin();toast('Meet removed.');}
+  catch(e){toast(e.message,true);}
+}
+function renderMeetAdmin(){
+  const tb=document.getElementById('meet-admin-tbody');if(!tb)return;
+  const ms=(db.meets||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  tb.innerHTML=ms.length?ms.map(m=>{
+    const sw=new Set((m.entries||[]).map(e=>e.swimmer.toLowerCase())).size;
+    return `<tr><td style="font-weight:600">${esc(m.name)}</td><td>${esc(m.date)}</td><td>${sw}</td><td>${(m.entries||[]).length}</td><td><span class="badge ${m.hasSheet?'badge-green':'badge-grey'}">${m.hasSheet?'Google Sheet':'CSV'}</span></td><td style="white-space:nowrap">${m.hasSheet?`<button class="btn btn-ghost btn-sm" onclick="resyncMeet(${m.id},this)"><i class="ti ti-refresh"></i> Re-sync</button> `:''}<button class="btn btn-ghost btn-sm" onclick="deleteMeet(${m.id})" style="color:var(--red);border-color:transparent;" aria-label="Delete meet"><i class="ti ti-trash" style="font-size:12px;"></i></button></td></tr>`;
+  }).join(''):'<tr><td colspan="6"><div class="empty-state"><i class="ti ti-swimming"></i><p>No meets imported yet.</p></div></td></tr>';
+}
+
+// ── MEMORIES ──────────────────────────────────────────────
+const fmtShort=iso=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+let _memDraft=[],_memPending=[],_memSig='',_pendingUrls={};
+function showMemResult(kind,html){const r=document.getElementById('mem-result');if(!r)return;r.className='ms-result '+kind;r.innerHTML=html;}
+
+// Gallery (approved photos only; the server never sends pending ones to the public)
+function renderMemories(force){
+  const el=document.getElementById('mem-grid');if(!el)return;
+  const list=db.memories||[];
+  const sig=list.map(m=>m.id).join(',')+'|'+coachLoggedIn;
+  if(!force&&sig===_memSig)return; // nothing changed: don't reload every image on each sync
+  _memSig=sig;
+  el.innerHTML=list.length?list.map(m=>`<div class="mem-card" onclick="openMemory(${m.id})"><img class="mem-img" loading="lazy" src="/api/memories/${m.id}/photo" alt="${esc(m.caption||'Team memory')}"><div class="mem-cap">${m.caption?esc(m.caption):''}<div class="mem-by"><span>${m.name?'Shared by '+esc(m.name)+' · ':''}${esc(fmtShort(m.approved||m.created))}</span>${coachLoggedIn?`<button class="mem-del" onclick="event.stopPropagation();removeMemory(${m.id})" aria-label="Remove photo" title="Remove photo"><i class="ti ti-trash"></i></button>`:''}</div></div></div>`).join('')
+    :'<div class="card" style="grid-column:1/-1"><div class="empty-state"><i class="ti ti-camera"></i><p>No memories yet. Be the first to share one!</p></div></div>';
+}
+function openMemory(id){
+  const m=(db.memories||[]).find(x=>x.id===id);if(!m)return;
+  document.getElementById('lb-img').src='/api/memories/'+id+'/photo';
+  document.getElementById('lb-cap').textContent=m.caption||'';
+  document.getElementById('lb-by').textContent=(m.name?'Shared by '+m.name+' · ':'')+fmtShort(m.approved||m.created);
+  document.getElementById('mem-lightbox').classList.add('open');
+}
+function closeMemory(){document.getElementById('mem-lightbox').classList.remove('open');document.getElementById('lb-img').src='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMemory();});
+
+// Submitting: every photo is shrunk to a JPEG in the browser first (fast uploads, and it drops hidden location data)
+function loadImage(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);res(img);};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Couldn’t read “'+(file.name||'that photo')+'”. Try a JPG or PNG.'));};
+    img.src=url;
+  });
+}
+async function shrinkPhoto(file){
+  const img=await loadImage(file),max=1600,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.82);
+}
+async function pickMemoryPhotos(files){
+  const room=5-_memDraft.length;
+  if(room<=0){showMemResult('err','That’s 5 photos already — submit these first.');document.getElementById('mem-file').value='';return;}
+  showMemResult('info','Preparing photos…');
+  let failed='';
+  for(const f of [...files].slice(0,room)){
+    try{_memDraft.push({url:await shrinkPhoto(f)});}catch(e){failed=e.message;}
+  }
+  document.getElementById('mem-file').value='';
+  renderMemDraft();
+  if(failed)showMemResult('err',esc(failed));
+  else if(files.length>room)showMemResult('info','Only 5 photos at a time — added the first '+room+'.');
+  else showMemResult('','');
+}
+function renderMemDraft(){
+  document.getElementById('mem-previews').innerHTML=_memDraft.map((d,i)=>`<div class="mem-prev"><img src="${d.url}" alt="Photo ${i+1} preview"><button onclick="removeDraft(${i})" aria-label="Remove photo">&times;</button></div>`).join('');
+}
+function removeDraft(i){_memDraft.splice(i,1);renderMemDraft();}
+async function submitMemories(){
+  if(!_memDraft.length){showMemResult('err','Choose at least one photo first.');return;}
+  const caption=fv('mem-caption'),name=fv('mem-name'),btn=document.getElementById('mem-submit');
+  btn.disabled=true;showMemResult('info','Uploading…');
+  let sent=0;
+  try{
+    for(const d of [..._memDraft]){
+      const r=await fetch('/api/memories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:d.url,caption,name})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(data.error||(r.status===404||r.status===405?'The server doesn’t have the Memories feature yet. Replace server.js with the new version and restart it.':'Upload failed (error '+r.status+'). Try again.'));
+      sent++;_memDraft.shift();
+    }
+    document.getElementById('mem-caption').value='';
+    renderMemDraft();
+    showMemResult('ok',`Thank you! ${sent} photo${sent===1?'':'s'} sent. A coach will review ${sent===1?'it':'them'} before ${sent===1?'it appears':'they appear'} here.`);
+    toast('Sent for approval.');
+  }catch(e){renderMemDraft();showMemResult('err',(sent?sent+' sent, but: ':'')+esc(e.message));}
+  finally{btn.disabled=false;}
+}
+
+// Coach: approval queue
+async function loadPendingMemories(quiet){
+  if(!coachLoggedIn)return;
+  try{
+    const r=await coachApi('GET','/memories/pending');
+    _memPending=r.pending;renderPendingMemories();
+    if(!quiet&&_memPending.length)toast(_memPending.length+' photo'+(_memPending.length===1?'':'s')+' waiting for approval.');
+  }catch{}
+}
+async function pendingPhotoURL(id){
+  if(_pendingUrls[id])return _pendingUrls[id];
+  const r=await fetch('/api/memories/'+id+'/photo',{headers:{Authorization:'Bearer '+coachToken}});
+  if(!r.ok)throw new Error('photo');
+  return _pendingUrls[id]=URL.createObjectURL(await r.blob());
+}
+function renderPendingMemories(){
+  const grid=document.getElementById('mem-pending-grid'),badge=document.getElementById('mem-pending-count');
+  if(!grid)return;
+  badge.textContent=_memPending.length+' pending';
+  Object.keys(_pendingUrls).forEach(id=>{if(!_memPending.some(m=>String(m.id)===id)){URL.revokeObjectURL(_pendingUrls[id]);delete _pendingUrls[id];}});
+  grid.innerHTML=_memPending.length?_memPending.map(m=>`<div class="mem-card static"><img class="mem-img" data-pid="${m.id}" alt="Pending photo"><div class="mem-cap">${m.caption?esc(m.caption):'<span style="color:var(--text-3);font-weight:500">No caption</span>'}<div class="mem-by">${m.name?'From '+esc(m.name)+' · ':''}${esc(fmtShort(m.created))}</div></div><div class="mem-actions"><button class="btn btn-primary btn-sm" onclick="approveMemory(${m.id},this)"><i class="ti ti-check"></i> Approve</button><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="rejectMemory(${m.id},this)"><i class="ti ti-x"></i> Reject</button></div></div>`).join('')
+    :'<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-photo-check"></i><p>Nothing waiting — you’re all caught up.</p></div>';
+  grid.querySelectorAll('img[data-pid]').forEach(img=>pendingPhotoURL(img.dataset.pid).then(u=>{img.src=u;}).catch(()=>{}));
+}
+async function approveMemory(id,btn){
+  if(btn)btn.disabled=true;
+  try{
+    const r=await coachApi('POST','/memories/'+id+'/approve');
+    db.memories=r.memories;_memPending=r.pending;renderPendingMemories();renderMemories(true);
+    toast('Approved — it’s on the Memories page.');
+  }catch(e){toast(e.message,true);if(btn)btn.disabled=false;}
+}
+async function rejectMemory(id,btn){
+  if(!confirm('Reject and permanently delete this photo?'))return;
+  if(btn)btn.disabled=true;
+  try{const r=await coachApi('DELETE','/memories/'+id);db.memories=r.memories;_memPending=r.pending;renderPendingMemories();renderMemories(true);toast('Photo rejected and deleted.');}
+  catch(e){toast(e.message,true);if(btn)btn.disabled=false;}
+}
+async function removeMemory(id){
+  if(!confirm('Remove this photo from Memories? This deletes it.'))return;
+  try{const r=await coachApi('DELETE','/memories/'+id);db.memories=r.memories;_memPending=r.pending;renderPendingMemories();renderMemories(true);toast('Photo removed.');}
+  catch(e){toast(e.message,true);}
+}
+
 // ── INIT ──────────────────────────────────────────────────
 setDate();
 loadAll();
+document.addEventListener('click',function(e){if(!e.target.closest('.nav')){const nv=document.querySelector('.nav');if(nv)nv.classList.remove('more-open');}});
 </script>
 </body>
 </html>

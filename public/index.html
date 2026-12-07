@@ -305,6 +305,16 @@ a.btn{text-decoration:none;}
 .mem-by{font-size:11.5px;font-weight:500;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .mem-del{margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 2px;}
 .mem-actions{display:flex;gap:6px;padding:0 13px 13px;}
+/* Collage gallery: every photo is shown whole (never cropped). Some are scaled larger, some smaller, and the tiles are packed into columns. */
+.mem-collage{position:relative;width:100%;}
+.mem-tile{position:absolute;overflow:hidden;border-radius:14px;background:#DCE6FA;box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .2s,transform .2s;}
+.mem-tile:hover{box-shadow:0 12px 30px rgba(27,79,216,.28);transform:translateY(-2px);z-index:2;}
+.mem-tile img{width:100%;height:100%;display:block;object-fit:cover;}
+.mem-tile .mt-info{position:absolute;left:0;right:0;bottom:0;padding:26px 11px 9px;background:linear-gradient(to top,rgba(6,16,50,.78),rgba(6,16,50,0));color:#fff;font-size:12px;font-weight:600;line-height:1.35;pointer-events:none;}
+.mem-tile .mt-by{font-size:10.5px;font-weight:500;opacity:.8;margin-top:1px;}
+@media(hover:hover){.mem-tile .mt-info{opacity:0;transition:opacity .2s;}.mem-tile:hover .mt-info{opacity:1;}}
+.mem-tile .mem-del{position:absolute;top:7px;right:7px;margin:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;z-index:3;}
+.mem-collage .mem-empty{position:static;}
 .mem-previews{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;}
 .mem-prev{position:relative;width:78px;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
 .mem-prev img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -588,7 +598,7 @@ a.btn{text-decoration:none;}
           <div class="ms-result" id="mem-result" role="status"></div>
         </div>
       </div>
-      <div class="mem-grid" id="mem-grid"></div>
+      <div class="mem-collage" id="mem-grid"></div>
     </div>
 
     <!-- TIMES -->
@@ -1415,16 +1425,52 @@ const fmtShort=iso=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:
 let _memDraft=[],_memPending=[],_memSig='',_pendingUrls={};
 function showMemResult(kind,html){const r=document.getElementById('mem-result');if(!r)return;r.className='ms-result '+kind;r.innerHTML=html;}
 
+// Stable pseudo-random number (0..1) per photo, so a photo always gets the same size
+function memRand(id){
+  let t=(Number(id)||0)+0x6D2B79F5|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);
+  return((t^t>>>14)>>>0)/4294967296;
+}
 // Gallery (approved photos only; the server never sends pending ones to the public)
 function renderMemories(force){
   const el=document.getElementById('mem-grid');if(!el)return;
   const list=db.memories||[];
-  const sig=list.map(m=>m.id).join(',')+'|'+coachLoggedIn;
-  if(!force&&sig===_memSig)return; // nothing changed: don't reload every image on each sync
-  _memSig=sig;
-  el.innerHTML=list.length?list.map(m=>`<div class="mem-card" onclick="openMemory(${m.id})"><img class="mem-img" loading="lazy" src="/api/memories/${m.id}/photo" alt="${esc(m.caption||'Team memory')}"><div class="mem-cap">${m.caption?esc(m.caption):''}<div class="mem-by"><span>${m.name?'Shared by '+esc(m.name)+' · ':''}${esc(fmtShort(m.approved||m.created))}</span>${coachLoggedIn?`<button class="mem-del" onclick="event.stopPropagation();removeMemory(${m.id})" aria-label="Remove photo" title="Remove photo"><i class="ti ti-trash"></i></button>`:''}</div></div></div>`).join('')
-    :'<div class="card" style="grid-column:1/-1"><div class="empty-state"><i class="ti ti-camera"></i><p>No memories yet. Be the first to share one!</p></div></div>';
+  const sig=list.map(m=>m.id+':'+(m.w||0)+'x'+(m.h||0)).join(',')+'|'+coachLoggedIn;
+  if(force||sig!==_memSig){ // only rebuild when something changed, so images don't reload on every sync
+    _memSig=sig;
+    el.innerHTML=list.length?list.map(m=>{
+      const by=(m.name?'Shared by '+esc(m.name)+' · ':'')+esc(fmtShort(m.approved||m.created));
+      const info=(m.caption||m.name)?`<div class="mt-info">${m.caption?esc(m.caption):''}<div class="mt-by">${by}</div></div>`:'';
+      return `<div class="mem-tile" data-id="${m.id}" onclick="openMemory(${m.id})"><img loading="lazy" src="/api/memories/${m.id}/photo" alt="${esc(m.caption||'Team memory')}">${info}${coachLoggedIn?`<button class="mem-del" onclick="event.stopPropagation();removeMemory(${m.id})" aria-label="Remove photo" title="Remove photo"><i class="ti ti-trash"></i></button>`:''}</div>`;
+    }).join('')
+      :'<div class="card mem-empty"><div class="empty-state"><i class="ti ti-camera"></i><p>No memories yet. Be the first to share one!</p></div></div>';
+  }
+  layoutMemories();
 }
+// Packs the tiles into columns. Each photo keeps its own shape; roughly a quarter are shown at double width.
+function layoutMemories(){
+  const el=document.getElementById('mem-grid');if(!el)return;
+  const W=el.clientWidth;if(!W)return; // page hidden: laid out when it is shown
+  const tiles=[...el.querySelectorAll('.mem-tile')];
+  if(!tiles.length){el.style.height='';return;}
+  const cols=W<520?2:W<900?3:4, gap=W<520?8:12, colW=(W-gap*(cols-1))/cols;
+  const tops=new Array(cols).fill(0);
+  tiles.forEach(t=>{
+    const id=+t.dataset.id, m=(db.memories||[]).find(x=>x.id===id)||{};
+    const ar=(m.w&&m.h)?m.w/m.h:4/3;
+    const span=memRand(id)<(cols===2?0.18:0.3)?2:1;
+    let c=0,best=Infinity;
+    for(let i=0;i<=cols-span;i++){
+      const top=Math.max(...tops.slice(i,i+span));
+      if(top<best-0.5){best=top;c=i;}
+    }
+    const w=colW*span+gap*(span-1), h=w/ar;
+    t.style.cssText+=`;left:${c*(colW+gap)}px;top:${best}px;width:${w}px;height:${h}px;`;
+    for(let i=c;i<c+span;i++)tops[i]=best+h+gap;
+  });
+  el.style.height=Math.max(...tops)-gap+'px';
+}
+let _memResizeT;
+window.addEventListener('resize',()=>{clearTimeout(_memResizeT);_memResizeT=setTimeout(layoutMemories,120);});
 function openMemory(id){
   const m=(db.memories||[]).find(x=>x.id===id);if(!m)return;
   document.getElementById('lb-img').src='/api/memories/'+id+'/photo';

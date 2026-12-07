@@ -37,7 +37,32 @@ function publicMeets(db) {
 }
 
 // Memories: only approved ones are public. Internal file names and status are never sent out.
-const memoryView = ({ file, status, ...m }) => m;
+// Read a JPEG's pixel size from its header (cached), so the gallery can keep every photo's shape
+const _dims = {};
+function jpegSize(buf) {
+  let p = 2;
+  while (p + 9 < buf.length) {
+    if (buf[p] !== 0xFF) { p++; continue; }
+    const mk = buf[p + 1];
+    if (mk === 0xFF) { p++; continue; }
+    if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) {
+      return { h: buf.readUInt16BE(p + 5), w: buf.readUInt16BE(p + 7) };
+    }
+    p += 2 + buf.readUInt16BE(p + 2);
+  }
+  return null;
+}
+function photoDims(file) {
+  if (_dims[file] !== undefined) return _dims[file];
+  let d = null;
+  try { d = jpegSize(fs.readFileSync(path.join(UPLOAD_DIR, file))); } catch (e) {}
+  if (d && d.w > 0 && d.h > 0) _dims[file] = d;
+  return d;
+}
+const memoryView = ({ file, status, ...m }) => {
+  const d = photoDims(file);
+  return d ? { ...m, w: d.w, h: d.h } : m;
+};
 function publicMemories(db) {
   return (db.memories || []).filter(m => m.status === 'approved')
     .sort((a, b) => String(b.created).localeCompare(String(a.created))).map(memoryView);
